@@ -22,11 +22,31 @@ The operator uses a **timesliced CHOP generator** pattern with:
 ## Requirements
 
 - **TouchDesigner** 2025 or later
+- **TouchDesigner CustomOperatorSamples** - Clone from [GitHub](https://github.com/TouchDesigner/CustomOperatorSamples)
+  - Provides actual `CHOP_CPlusPlusBase.h` and `CPlusPlus_Common.h` headers
+  - Current stub headers in `include/` are minimal placeholders for reference
 - **CMake** 3.19 or later
 - **C++17** compatible compiler
   - Windows: Visual Studio 2019 or later
   - macOS: Xcode 12 or later
   - Linux: GCC 9 or later
+
+## Setup
+
+### 1. Get TouchDesigner Headers
+
+The `include/CHOP_CPlusPlusBase.h` and `include/CPlusPlus_Common.h` files in this repository are minimal stubs for reference. For actual compilation, you need the official headers:
+
+```bash
+# Clone TouchDesigner CustomOperatorSamples
+git clone https://github.com/TouchDesigner/CustomOperatorSamples.git
+
+# Copy the CHOP headers to this project
+cp CustomOperatorSamples/CHOP/CHOP_CPlusPlusBase.h include/
+cp CustomOperatorSamples/CHOP/CPlusPlus_Common.h include/
+```
+
+Alternatively, set your include path to point to the CustomOperatorSamples CHOP directory.
 
 ## Building
 
@@ -214,9 +234,34 @@ Contributions welcome! Please:
 
 MIT License - see [LICENSE](LICENSE) file for details
 
+## Implementation Notes
+
+### Compliance with Official TouchDesigner API
+
+This implementation follows the official TouchDesigner C++ plugin patterns:
+
+- ✓ **Three required C functions**: `FillCHOPPluginInfo`, `CreateCHOPInstance`, `DestroyCHOPInstance`
+- ✓ **API version constant**: Returns `CHOPCPlusPlusAPIVersion`
+- ✓ **Base class inheritance**: Extends `TD::CHOP_CPlusPlusBase`
+- ✓ **Main execution**: Work done in `execute()` function
+- ✓ **Custom parameters**: Via `setupParameters()` and `pulsePressed()`
+- ✓ **Info CHOP support**: Implemented via `getNumInfoCHOPChans()` and `getInfoCHOPChan()`
+- ✓ **Status reporting**: Warning and error strings via `getWarningString()` and `getErrorString()`
+- ✓ **Windows DLL**: CMake configured for `.dll` output
+- ✓ **macOS Bundle**: CMake configured for `.plugin` bundle
+
+### Architecture Decisions
+
+- **Timeslice mode**: Chosen for real-time sensor streaming with precise timing
+- **Lock-free triple buffer**: Avoids mutex contention between I/O and render threads
+- **Background I/O thread**: Maintains consistent data acquisition independent of frame rate
+- **Binary framed protocol**: Minimizes latency and bandwidth vs. ASCII
+
 ## Credits
 
 Based on the [TouchDesigner CustomOperatorSamples](https://github.com/TouchDesigner/CustomOperatorSamples) repository.
+
+Official documentation: https://docs.derivative.ca/Write_a_CPlusPlus_Plugin
 
 ## Resources
 
